@@ -112,6 +112,30 @@ def test_run_all_checks_plugin_exception_isolated(tmp_path: Path) -> None:
     assert results[0][0].path == "stub_a_path"
 
 
+def test_run_all_checks_plugin_exception_logs_error_message(
+    tmp_path: Path, caplog
+) -> None:
+    """Plugin exception logs should include plugin id and error message."""
+    ctx = _make_context(tmp_path)
+
+    with (
+        patch(
+            "pyrsistencesniper.core.pipeline._PLUGIN_REGISTRY",
+            {"stub_a": _StubPluginA, "exploding": _ExplodingPlugin},
+        ),
+        patch("pyrsistencesniper.core.pipeline._discover_plugins"),
+        patch(_RESOLVER_CLS) as mock_resolver_cls,
+        patch(
+            _RUN_ENRICHMENTS,
+            side_effect=lambda f, **kw: [(x, []) for x in f],
+        ),
+    ):
+        mock_resolver_cls.return_value.resolve.side_effect = lambda f: f
+        run_all_checks(ctx)
+
+    assert "Plugin exploding raised an exception: boom" in caplog.text
+
+
 def test_run_all_checks_progress_callback(tmp_path: Path) -> None:
     """Progress callback should be invoked for each pipeline stage."""
     ctx = _make_context(tmp_path)
