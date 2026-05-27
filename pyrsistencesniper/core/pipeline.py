@@ -122,9 +122,9 @@ def _execute_plugins(
             findings.extend(plugin.run())
         except Exception as exc:
             logger.warning(
-                "Plugin %s raised an exception: %s",
+                "Plugin %s raised an exception (%s)",
                 plugin_cls.definition.id,
-                exc,
+                type(exc).__name__,
             )
             logger.debug("Plugin error details:", exc_info=True)
 

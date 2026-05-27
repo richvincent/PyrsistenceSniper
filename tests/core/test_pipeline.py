@@ -112,10 +112,10 @@ def test_run_all_checks_plugin_exception_isolated(tmp_path: Path) -> None:
     assert results[0][0].path == "stub_a_path"
 
 
-def test_run_all_checks_plugin_exception_logs_error_message(
+def test_run_all_checks_plugin_exception_logs_exception_type(
     tmp_path: Path, caplog
 ) -> None:
-    """Plugin exception logs should include plugin id and error message."""
+    """Plugin exception warning should include plugin id and exception type."""
     ctx = _make_context(tmp_path)
 
     with (
@@ -133,7 +133,8 @@ def test_run_all_checks_plugin_exception_logs_error_message(
         mock_resolver_cls.return_value.resolve.side_effect = lambda f: f
         run_all_checks(ctx)
 
-    assert "Plugin exploding raised an exception: boom" in caplog.text
+    assert "Plugin exploding raised an exception (RuntimeError)" in caplog.text
+    assert "boom" not in caplog.text
 
 
 def test_run_all_checks_progress_callback(tmp_path: Path) -> None:
